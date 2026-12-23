@@ -11,7 +11,7 @@ Open `index.html` in a modern browser. To publish it, enable GitHub Pages in **S
 - Press **Esc** or the pause button to pause.
 
 ## Features
-- Three handcrafted levels with increasing difficulty
+- 100 generated levels with increasing difficulty
 - Normal mode and practice mode with checkpoints
 - Level unlocks and completion rewards
 - Six cube colour skins
@@ -29,9 +29,8 @@ Every push to `main` runs the **Build GeometryRush APK** workflow. Download the 
 
 ## GeometryRush update
 
-- 10 playable levels with increasing speed and obstacle patterns.
-- Original procedural rhythm soundtrack with a pop-style synth hook and beat. Audio starts after pressing Play.
-- Hidden local admin panel: open **ADMIN** from the main menu and enter the admin code.
-- Admin tools: unlock all levels, add stars, and reset best scores.
+- 100 generated levels with increasing speed and obstacle patterns.
+- Admin panel with flight, invincibility, no-clip, superjump, turbo speed, all-level unlock, and max stars.
+- Spotify button opens Spotify or a Spotify playlist link in the installed app / supported handler. Playback happens in Spotify, not mixed into the game audio engine.
 - Custom neon launcher icon.
 - The admin code is embedded in the client game and is not suitable for protecting online or sensitive admin actions.
