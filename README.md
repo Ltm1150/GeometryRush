@@ -25,3 +25,13 @@ All game code is in `index.html`. The game is an original rhythm-platformer and 
 
 ## Android APK
 Every push to `main` runs the **Build GeometryRush APK** workflow. Download the generated debug APK from the workflow run's Artifacts section.
+
+
+## GeometryRush update
+
+- 10 playable levels with increasing speed and obstacle patterns.
+- Original procedural rhythm soundtrack with a pop-style synth hook and beat. Audio starts after pressing Play.
+- Hidden local admin panel: open **ADMIN** from the main menu and enter the admin code.
+- Admin tools: unlock all levels, add stars, and reset best scores.
+- Custom neon launcher icon.
+- The admin code is embedded in the client game and is not suitable for protecting online or sensitive admin actions.
