@@ -1,6 +1,9 @@
 package com.ltm1150.geometryrush;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.JavascriptInterface;
 import android.os.Bundle;
 import android.view.View;
 import android.view.Window;
@@ -10,6 +13,26 @@ import android.webkit.WebView;
 
 public class MainActivity extends Activity {
     private WebView game;
+
+    public class GameBridge {
+        @JavascriptInterface
+        public void openSpotify(String target) {
+            if (target == null) return;
+            Uri uri = Uri.parse(target);
+            String scheme = uri.getScheme();
+            boolean spotifyLink = "https".equalsIgnoreCase(scheme)
+                    && "open.spotify.com".equalsIgnoreCase(uri.getHost());
+            boolean spotifyUri = "spotify".equalsIgnoreCase(scheme);
+            if (!spotifyLink && !spotifyUri) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                } catch (Exception ignored) {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://open.spotify.com")));
+                }
+            });
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -22,6 +45,7 @@ public class MainActivity extends Activity {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
+        game.addJavascriptInterface(new GameBridge(), "Android");
         game.setWebChromeClient(new WebChromeClient());
         game.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(game);
