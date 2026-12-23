@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b1b">
+<title>Geometry Rush</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Segoe UI,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 0%,#1a2450 0,#090d20 48%,#050711 100%);color:#f5f7ff;display:grid;place-items:center;overflow:hidden}
+main{width:min(100%,980px);padding:18px;display:grid;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:950;letter-spacing:.08em;font-size:clamp(22px,5vw,36px);text-shadow:0 0 22px #39d9ff66}.brand span{color:#39d9ff}
+.pill{border:1px solid #ffffff24;background:#ffffff0b;border-radius:999px;padding:8px 12px;color:#aab8e9;font-size:12px;font-weight:700}
+.game-wrap{position:relative;border:1px solid #6c8cff55;border-radius:20px;overflow:hidden;box-shadow:0 20px 70px #0009,0 0 40px #397bff18;background:#080d22}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;touch-action: none}
+.hud{position:absolute;inset:14px 16px auto;display:flex;justify-content:space-between;pointer-events:none;font-weight:800;text-shadow:0 2px 8px #000}
+.hud small{display:block;color:#9eb0e8;font-size:10px;letter-spacing:.13em}.hud strong{font-size:20px}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#05081766,#050817bb);text-align:center;padding:20px}
+.panel{max-width:440px}.panel h1{font-size:clamp(28px,6vw,48px);margin:0 0 8px;letter-spacing:-.04em}.panel p{color:#bac6ed;line-height:1.5;margin:0 0 20px}
+button{border:0;border-radius:12px;padding:13px 22px;font:900 15px inherit;cursor:pointer;color:#061020;background:linear-gradient(135deg,#62edff,#7a8cff);box-shadow:0 8px 24px #36cfff33}
+button:active{transform:translateY(1px)}.secondary{background:#ffffff12;color:#e8edff;border:1px solid #ffffff2a;box-shadow:none;margin-left:8px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#9eadd9;font-size:12px}.controls b{color:#eaf1ff}
+#mute{padding:9px 12px;font-size:12px}.hidden{display:none!important}
+@media(max-width:560px){main{padding:10px;gap:10px}.game-wrap{border-radius:14px}.hud{inset:9px 11px auto}.hud strong{font-size:16px}.pill{font-size:10px;padding:6px 9px}.controls{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">GEOMETRY<span>RUSH</span></div><div class="pill">PROTOTYPE · v0.2</div></header>
+<section class="game-wrap" aria-label="Geometry Rush game">
+<canvas id="game" width="960" height="540"></canvas>
+<div class="hud"><div><small>SCORE</small><strong id="score">000</strong></div><div style="text-align:right"><small>BEST</small><strong id="best">000</strong></div></div>
+<div class="overlay" id="overlay"><div class="panel"><div class="pill" style="display:inline-block;margin-bottom:12px">READY PLAYER ONE?</div><h1 id="headline">GEOMETRY RUSH</h1><p id="message">Jump over the spikes. Stay on the beat. Don't crash.</p><button id="start">START RUN</button></div></div>
+</section>
+<div class="controls"><div><b>Tap / SPACE / ↑</b> to jump · double tap is not needed</div><button class="secondary" id="mute">♫ SOUND ON</button></div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),overlay=document.getElementById('overlay'),headline=document.getElementById('headline'),message=document.getElementById('message'),start=document.getElementById('start'),scoreEl=document.getElementById('score'),bestEl=document.getElementById('best'),mute=document.getElementById('mute');
+const W=960,H=540,ground=430;let state='menu',score=0,best=Number(localStorage.getItem('gr-best')||0),speed=390,last=0,spawn=0,obstacles=[],particles=[],camera=0,muted=false,audio=null;
+bestEl.textContent=String(best).padStart(3,'0');
+const player={x:170,y:ground-42,size:42,vy:0,rot:0,grounded:true};
+function sound(freq=440,dur=.08,type='square'){if(muted)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.055,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function reset(){score=0;speed=390;spawn=.65;obstacles=[];particles=[];camera=0;player.y=ground-player.size;player.vy=0;player.rot=0;player.grounded=true;scoreEl.textContent='000'}
+function begin(){reset();state='playing';overlay.classList.add('hidden');last=performance.now();sound(520,.12)}
+function jump(){if(state!=='playing'){if(state==='menu'||state==='dead')begin();return}if(player.grounded){player.vy=-760;player.grounded=false;sound(620,.07)}}
+function crash(){state='dead';sound(130,.28,'sawtooth');for(let i=0;i<18;i++)particles.push({x:player.x+21,y:player.y+21,vx:(Math.random()-.5)*430,vy:(Math.random()-.7)*400,life:.65});headline.textContent='CRASH!';message.textContent='Score: '+score+' · One more run?';start.textContent='TRY AGAIN';overlay.classList.remove('hidden')}
+function addObstacle(){const tall=Math.random()<.25?76:48;obstacles.push({x:W+30,w:42,h:tall,kind:Math.random()<.18?'block':'spike'});spawn=Math.max(.72,1.28-(speed-390)/850)+Math.random()*.32}
+function update(dt){if(state==='playing'){score+=Math.floor(dt*12);scoreEl.textContent=String(score).padStart(3,'0');speed=Math.min(620,390+score*.45);camera+=speed*dt;spawn-=dt;if(spawn<=0)addObstacle();player.vy+=2050*dt;player.y+=player.vy*dt;if(player.y>=ground-player.size){player.y=ground-player.size;player.vy=0;player.grounded=true}if(!player.grounded)player.rot+=dt*7;else player.rot=Math.round(player.rot/(Math.PI/2))*(Math.PI/2);for(const o of obstacles){o.x-=speed*dt;const px=player.x+8,py=player.y+8,pw=player.size-16,ph=player.size-16;if(o.kind==='block'){if(px<o.x+o.w-5&&px+pw>o.x+5&&py<ground-o.h+o.h&&py+ph>ground-o.h)crash()}else{const left=o.x+7,right=o.x+o.w-7,top=ground-o.h;if(px<right&&px+pw>left&&py+ph>top+12)crash()}}obstacles=obstacles.filter(o=>o.x>-80);if(score>best){best=score;bestEl.textContent=String(best).padStart(3,'0');localStorage.setItem('gr-best',best)}}for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;p.life-=dt}particles=particles.filter(p=>p.life>0)}
+function draw(){ctx.clearRect(0,0,W,H);const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#101b43');sky.addColorStop(1,'#080b1b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='#5e8cff18';ctx.lineWidth=1;for(let x=-(camera*.22%60);x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,ground);ctx.stroke()}for(let y=70;y<ground;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+for(let i=0;i<34;i++){const x=(i*173-camera*.12%(W+100)+W+100)%(W+100),y=55+(i*79)%300;ctx.fillStyle='#9acaff88';ctx.fillRect(x,y,2,2)}
+ctx.fillStyle='#101a39';ctx.fillRect(0,ground,W,H-ground);ctx.fillStyle='#39dfff';ctx.shadowColor='#39dfff';ctx.shadowBlur=18;ctx.fillRect(0,ground,W,3);ctx.shadowBlur=0;
+for(let x=-(camera%48);x<W;x+=48){ctx.fillStyle='#25335c';ctx.fillRect(x,ground+26,26,3)}
+for(const o of obstacles){if(o.kind==='block'){ctx.fillStyle='#ff4fa3';ctx.shadowColor='#ff4fa3';ctx.shadowBlur=16;ctx.fillRect(o.x,ground-o.h,o.w,o.h);ctx.shadowBlur=0;ctx.strokeStyle='#ffd2e7';ctx.strokeRect(o.x+5,ground-o.h+5,o.w-10,o.h-10)}else{ctx.fillStyle='#ff4fa3';ctx.shadowColor='#ff4fa3';ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(o.x,ground);ctx.lineTo(o.x+o.w/2,ground-o.h);ctx.lineTo(o.x+o.w,ground);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#ffd2e7';ctx.stroke()}}
+ctx.save();ctx.translate(player.x+21,player.y+21);ctx.rotate(player.rot);ctx.fillStyle='#58eaff';ctx.shadowColor='#42dfff';ctx.shadowBlur=22;ctx.fillRect(-21,-21,42,42);ctx.shadowBlur=0;ctx.strokeStyle='#e2fbff';ctx.lineWidth=3;ctx.strokeRect(-17,-17,34,34);ctx.fillStyle='#10234b';ctx.fillRect(-10,-5,6,7);ctx.fillRect(5,-5,6,7);ctx.fillStyle='#10234b';ctx.fillRect(-7,9,14,4);ctx.restore();
+for(const p of particles){ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle='#6beeff';ctx.fillRect(p.x,p.y,5,5)}ctx.globalAlpha=1;
+}
+function frame(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;update(dt);draw();requestAnimationFrame(frame)}
+start.addEventListener('click',begin);canvas.addEventListener('pointerdown',e=>{e.preventDefault();jump()});window.addEventListener('keydown',e=>{if(['Space','ArrowUp','KeyW'].includes(e.code)){e.preventDefault();if(!e.repeat)jump()}});mute.addEventListener('click',()=>{muted=!muted;mute.textContent=muted?'♫ SOUND OFF':'♫ SOUND ON';if(!muted)sound(500,.08)});requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
