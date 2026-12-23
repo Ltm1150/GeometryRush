@@ -17,7 +17,7 @@
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),canvas=$('game'),ctx=canvas.getContext('2d'),overlay=$('overlay'),panel=$('panel');
-const W=960,H=540,G=430,storeKey='geometryrush-save-v4';
+const W=960,H=540,G=430,storeKey='geometryrush-save-v5';
 const defaults={coins:0,unlocked:1,bests:Array(10).fill(0),skin:0,sound:true};
 let save;try{const old=JSON.parse(localStorage.getItem('geometryrush-save-v3')||localStorage.getItem('geometryrush-save-v4')||'{}');save={...defaults,...old,bests:Array.from({length:100},(_,i)=>(old.bests||[])[i]||0),unlocked:Math.min(100,old.unlocked||1)}}catch{save={...defaults}}
 function persist(){localStorage.setItem(storeKey,JSON.stringify(save));$('coins').textContent=save.coins}
