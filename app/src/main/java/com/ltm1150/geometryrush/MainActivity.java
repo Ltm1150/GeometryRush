@@ -48,6 +48,8 @@ public class MainActivity extends Activity {
         game.addJavascriptInterface(new GameBridge(), "Android");
         game.setWebChromeClient(new WebChromeClient());
         game.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        // Force WebView canvas compositing through software: avoids blank HTML5 canvas on some Android GPUs.
+        game.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
         setContentView(game);
         game.loadUrl("file:///android_asset/index.html");
     }
