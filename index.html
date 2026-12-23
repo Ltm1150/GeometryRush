@@ -23,7 +23,8 @@ let save;try{const old=JSON.parse(localStorage.getItem('geometryrush-save-v4')||
 function persist(){localStorage.setItem(storeKey,JSON.stringify(save));$('coins').textContent=save.coins}
 $('coins').textContent=save.coins;
 const skins=['#58eaff','#ff62a8','#a7ff67','#b28cff','#ffd45c','#ffffff','#ff4b4b','#ff9d2e','#32e0a1','#7b61ff','#ff4fd8','#a8f0ff'];
-const shopItems=[{id:6,name:'Inferno',price:120},{id:7,name:'Solar',price:160},{id:8,name:'Toxic',price:200},{id:9,name:'Void',price:260},{id:10,name:'Candy',price:320},{id:11,name:'Glacier',price:380}];
+const shopItems=Array.from({length:100},(_,n)=>({id:n+6,name:['Inferno','Solar','Toxic','Void','Candy','Glacier','Pulse','Aurora','Magma','Phantom'][n%10]+' '+String(n+1).padStart(3,'0'),price:100+Math.floor(n/10)*35}));
+while(skins.length<106){const n=skins.length-6;skins.push('hsl('+((n*137.508)%360)+' 88% '+(48+(n%4)*5)+'%)')}
 const levelSeeds=[
 {name:'NEON START',sub:'Leer de flow en spring op de beat.',speed:360,color:'#42eaff',pattern:[['s',600],['s',980],['b',1390,68],['s',1830],['s',2040],['b',2480,85],['s',2890],['s',3100],['b',3520,65],['s',3890]]},
 {name:'CYBER DRIVE',sub:'Sneller en strakker.',speed:380,color:'#ff5fae',pattern:[['s',530],['s',750],['b',1120,72],['s',1510],['b',1900,92],['s',2330],['s',2540],['b',2940,70],['s',3320],['b',3740,95],['s',4210]]},
@@ -50,7 +51,7 @@ function levelsMenu(){mode='menu';const first=Math.floor(level/20)*20;panel.inne
 function skinsMenu(){mode='menu';panel.innerHTML='<div class="tag">PERSONALISEER</div><h1>KIES JE CUBE</h1><p>Vrijgespeelde kleur: kies je stijl.</p><div class="skinrow">'+skins.map((c,i)=>save.ownedSkins.includes(i)?'<button class="skin '+(save.skin===i?'active':'')+'" data-s="'+i+'" style="background:'+c+'"></button>':'').join('')+'</div><div class="actions"><button id="back" class="primary">TERUG</button></div>';panel.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{save.skin=+b.dataset.s;persist();skinsMenu()});$('back').onclick=menu}
 function shopMenu(){
 mode='menu';
-panel.innerHTML='<div class="tag">STAR SHOP</div><h1>CUSTOM SKINS</h1><p>Koop unieke cubes met sterren die je verdient door levels te voltooien.</p><div class="cards">'+shopItems.map(it=>'<div class="level" style="border:1px solid #ffffff22;border-radius:12px"><div style="height:34px;width:34px;margin:0 auto 8px;background:'+skins[it.id]+';border-radius:8px"></div><b>'+it.name+'</b><small>✦ '+it.price+'</small><button data-buy="'+it.id+'" style="margin-top:8px;padding:8px">'+(save.ownedSkins.includes(it.id)?(save.skin===it.id?'GEBRUIKT':'GEBRUIKEN'):'KOPEN')+'</button></div>').join('')+'</div><div class="actions"><button id="back" class="primary">TERUG</button></div>';
+panel.innerHTML='<div class="tag">STAR SHOP</div><h1>100+ CUSTOM SKINS</h1><p>100 unieke shop-skins, met nog meer kleurcombinaties mogelijk. Koop ze met sterren.</p><div class="cards">'+shopItems.map(it=>'<div class="level" style="border:1px solid #ffffff22;border-radius:12px"><div style="height:34px;width:34px;margin:0 auto 8px;background:'+skins[it.id]+';border-radius:8px"></div><b>'+it.name+'</b><small>✦ '+it.price+'</small><button data-buy="'+it.id+'" style="margin-top:8px;padding:8px">'+(save.ownedSkins.includes(it.id)?(save.skin===it.id?'GEBRUIKT':'GEBRUIKEN'):'KOPEN')+'</button></div>').join('')+'</div><div class="actions"><button id="back" class="primary">TERUG</button></div>';
 $('back').onclick=menu;
 panel.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{const id=+b.dataset.buy,it=shopItems.find(x=>x.id===id);if(save.ownedSkins.includes(id)){save.skin=id}else if(save.coins>=it.price){save.coins-=it.price;save.ownedSkins.push(id);save.skin=id}else{alert('Niet genoeg sterren!');return}persist();shopMenu()});
 }
