@@ -21,3 +21,7 @@ Open `index.html` in a modern browser. To publish it, enable GitHub Pages in **S
 - Original canvas graphics, particle effects, and synthesized sound
 
 All game code is in `index.html`. The game is an original rhythm-platformer and does not include Geometry Dash assets or music.
+
+
+## Android APK
+Every push to `main` runs the **Build GeometryRush APK** workflow. Download the generated debug APK from the workflow run's Artifacts section.
